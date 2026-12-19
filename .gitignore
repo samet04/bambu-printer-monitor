@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+data/
+.env
+docker-compose.override.yml
+.DS_Store
+Thumbs.db
