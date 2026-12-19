@@ -1,0 +1,5 @@
+# go2rtc – camera picture straight from the printer (only needed for the camera source "go2rtc")
+# Works with printers that offer an RTSP stream (X1 series, H2 series, P2S).
+# ACCESS_CODE: on the printer under Settings → Network/WLAN (8 characters). "LAN Only Liveview" / LAN liveview must be enabled.
+streams:
+  printer: rtsps://bblp:ACCESS_CODE@PRINTER_IP:322/streaming/live/1

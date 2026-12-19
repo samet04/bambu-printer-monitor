@@ -1,0 +1,40 @@
+services:
+  printer-monitor:
+    # Prebuilt image (amd64 + arm64). To build it yourself from this folder instead, remove the "image:" line.
+    image: ghcr.io/samet04/bambu-printer-monitor:latest
+    build: .
+    container_name: printer-monitor
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - printer-data:/data          # settings, print history, maintenance plan
+    environment:
+      TZ: Europe/Berlin             # your time zone (https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)
+      # Home Assistant address and a long-lived access token (HA → Profile → Security → Long-lived access tokens).
+      # Use a token of an ADMIN user – it is needed to read the device registry (automatic printer detection).
+      HA_URL: "http://homeassistant.local:8123"
+      HA_TOKEN: "YOUR_TOKEN"
+      # ── Optional ──
+      # LANGUAGE: "auto"             # auto | en | de – default UI language (can also be changed in the settings)
+      # PRINTER_SERIAL: ""           # only needed if Home Assistant has more than one Bambu Lab printer
+      # TITLE: "3D Printer"          # page title (default: printer name from Home Assistant)
+      # HOME_URL: ""                 # adds a "home" button linking to your own dashboard
+      # ALLOW_CONTROL: "0"           # hide light switch and pause/resume/stop buttons (view only)
+      # HA_INSECURE: "1"             # https with a self-signed certificate
+      # CAMERA_URL: ""               # custom RTSP URL for the "Direct" camera source
+      # DEMO: "1"                    # demo data without Home Assistant
+
+  # ── Optional: go2rtc for a camera picture with very low latency ──
+  # Only needed if you pick Settings → Camera → Source "go2rtc".
+  # Edit go2rtc.yaml first (printer IP and access code), then uncomment these lines.
+  # go2rtc:
+  #   image: alexxit/go2rtc:latest
+  #   container_name: go2rtc
+  #   restart: unless-stopped
+  #   network_mode: host             # web UI/stream on port 1984, WebRTC on 8555
+  #   volumes:
+  #     - ./go2rtc.yaml:/config/go2rtc.yaml
+
+volumes:
+  printer-data:
