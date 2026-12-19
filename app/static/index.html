@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>Printer Monitor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237cc4ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='3'/%3E%3Cpath d='M7 8h10M12 8v4M9 17h6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+<script>
+/* Set phone layout and design before the first paint (no flicker) */
+(function () {
+  var Q = new URLSearchParams(location.search), de = document.documentElement, p = {};
+  try { p = JSON.parse(localStorage.getItem('pm-prefs') || '{}') || {}; } catch (e) { p = {}; }
+  if (Q.get('mobile') === '1' || (Q.get('mobile') !== '0' && innerWidth <= 820)) de.classList.add('mob');
+  var th = Q.get('theme') || p.theme; if (th === 'liquid') de.classList.add('liquid');
+  var pf = Q.get('perf') || p.perf; if (pf === 'mid' || pf === 'low' || pf === 'min') de.classList.add('lite');
+})();
+</script>
+</head>
+<body class="hubp">
+<div id="stage">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="hp">
+    <header class="top">
+      <div>
+        <div class="ttl">
+          <svg viewBox="0 0 24 24" width="50" height="50" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2.5" width="18" height="19" rx="2.5"/><path d="M3 7h18"/><path d="M10 7v3.2h4V7"/><path d="M12 10.2v1.6"/><path d="M7.5 18.5h9"/><path d="M8.5 16h7"/></svg>
+          <span id="title" data-i18n="hdr.printer">Printer</span>
+        </div>
+        <div class="date"><span id="date">&nbsp;</span><span class="room" id="room" hidden></span></div>
+      </div>
+      <div class="right">
+        <button id="hms" class="warn" hidden data-i18n-title="hdr.hms_show"><i class="dot"></i><span id="hms-txt"></span></button>
+        <span id="offline" class="offline" hidden>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><path d="M3 3l18 18"/></svg>
+          <span id="off-txt" data-i18n="hdr.no_conn">No connection</span>
+        </span>
+        <div id="clock">--:--</div>
+        <a id="btn-home" class="icon-btn ghost" href="#" hidden data-i18n-title="hdr.home">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+        </a>
+        <button id="btn-cam" class="icon-btn ghost" hidden data-i18n-title="hdr.camera">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2.5"/></svg>
+        </button>
+        <button id="btn-light" class="icon-btn ghost" hidden data-i18n-title="hdr.light">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2v.1h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>
+        </button>
+        <button id="btn-hist" class="icon-btn ghost" hidden data-i18n-title="hdr.history">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4.5h4.5"/><path d="M12 7.5V12l3 2"/></svg>
+        </button>
+        <button id="btn-maint" class="icon-btn ghost" hidden data-i18n-title="hdr.maint">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3.6 17.4a1.9 1.9 0 0 0 2.7 2.7l5.7-5.7a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.3-.3-2.4z"/></svg>
+          <i class="nbadge" id="maint-badge" hidden></i>
+        </button>
+        <button id="btn-set" class="icon-btn ghost" data-i18n-title="hdr.settings">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="hp-grid" id="grid">
+      <div class="col">
+        <section class="hc glass job" id="job">
+          <h3><span data-i18n="job.title">Current print</span><span class="sp"></span><span class="st-chip" id="st-chip"><i></i><b id="st-txt">–</b></span></h3>
+          <div class="body">
+            <div class="j-head">
+              <div class="cover" id="cover">
+                <img id="cover-img" alt="" hidden>
+                <svg class="cover-fb" id="cover-fb" viewBox="0 0 200 200" aria-hidden="true">
+                  <defs><linearGradient id="cf1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--fil)" stop-opacity=".95"/><stop offset="1" stop-color="var(--fil)" stop-opacity=".55"/></linearGradient></defs>
+                  <path d="M100 34l56 30v66l-56 32-56-32V64z" fill="url(#cf1)" opacity=".9"/>
+                  <path d="M100 34l56 30-56 32-56-32z" fill="#fff" opacity=".28"/>
+                  <path d="M100 96v66" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+                  <g stroke="#000" stroke-opacity=".12" stroke-width="1.5"><path d="M44 80l56 32 56-32M44 96l56 32 56-32M44 112l56 32 56-32"/></g>
+                </svg>
+                <div class="cover-cam" id="cover-cam" hidden></div>
+                <span class="plate" id="plate"></span>
+              </div>
+              <div class="j-info">
+                <div class="j-name" id="j-name">–</div>
+                <div class="j-stage" id="j-stage">&nbsp;</div>
+                <div class="j-meta" id="j-meta">&nbsp;</div>
+                <div class="j-ctl" id="j-ctl"></div>
+              </div>
+            </div>
+            <div class="j-prog">
+              <div class="pbig"><span id="p-num">–</span><small>%</small></div>
+              <div class="eta">
+                <span id="f-rem-l" data-i18n="job.remaining">Remaining</span>
+                <b id="f-rem">–</b>
+                <em id="f-end">&nbsp;</em>
+              </div>
+            </div>
+            <div class="facts">
+              <div class="fact"><b id="f-layer">–</b><span data-i18n="job.layer">Layer</span></div>
+              <div class="fact"><b id="f-start">–</b><span id="f-start-l" data-i18n="job.started">Started</span></div>
+              <div class="fact"><b id="f-dur">–</b><span data-i18n="job.duration">Print time</span></div>
+            </div>
+            <div class="pbar" id="pbar"><i id="pbar-fill"></i></div>
+            <div class="lbar" id="lbar"></div>
+            <div class="chips" id="chips"></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="hc glass temps" id="temps">
+          <h3><span data-i18n="temp.title">Temperatures</span><span class="sp"></span><span class="mini" id="t-range"></span></h3>
+          <div class="body">
+            <div class="trows" id="trows"></div>
+            <div class="chart" id="chart"></div>
+            <div class="fmini" id="fmini" hidden></div>
+          </div>
+        </section>
+        <section class="hc glass fans" id="fans">
+          <h3><span data-i18n="fan.title">Fans</span><span class="sp"></span><span class="mini" id="duct"></span></h3>
+          <div class="body"><div class="fgrid" id="fgrid"></div></div>
+        </section>
+        <section class="hc glass camc" id="camc" hidden>
+          <h3><span data-i18n="cam.title">Camera</span><span class="sp"></span>
+            <button class="icon-btn ghost sm" id="cam-big" data-i18n-title="cam.big">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg>
+            </button>
+          </h3>
+          <div class="body"><div class="camview" id="cam-tile"></div></div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="hc glass ams" id="ams">
+          <h3><span id="ams-title">AMS</span><span class="sp"></span><span class="mini" id="ams-mini"></span></h3>
+          <div class="body">
+            <div class="slots" id="slots"></div>
+            <div class="ams-env" id="ams-env"></div>
+          </div>
+        </section>
+        <section class="hc glass dev" id="dev">
+          <h3><span data-i18n="dev.title">Printer</span><span class="sp"></span><span class="mini" id="dev-mini"></span><button class="hbtn sm" id="btn-more" hidden data-i18n="dev.more">More</button></h3>
+          <div class="body">
+            <div id="hms-list"></div>
+            <div class="kv" id="kv"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <div class="credits" id="credits"></div>
+  </div>
+
+  <div id="toast" class="notice" aria-live="polite"></div>
+
+  <div id="modal" hidden>
+    <div class="modal-box glass" id="modal-box" role="dialog" aria-modal="true">
+      <button class="modal-x icon-btn ghost" id="modal-x" data-i18n-title="close">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+</div>
+<script src="/static/i18n.js"></script>
+<script src="/static/liquid.js"></script>
+<script src="/static/camera.js"></script>
+<script src="/static/app.js"></script>
+<script src="/static/settings.js"></script>
+<script src="/static/features.js"></script>
+</body>
+</html>
